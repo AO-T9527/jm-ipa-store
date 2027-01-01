@@ -3,265 +3,261 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>JM Store - 发现好应用</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f5f7">
+<title>JM STORE - 精品应用商店</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
-button,input{font:inherit}
-button{cursor:pointer}
-a{text-decoration:none;color:inherit}
-.header{height:65px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100% - 1100px)/2),22px);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(18px);z-index:5}
-.brand{font-size:21px;font-weight:750;letter-spacing:-1px}
-.brand span{color:#777}
-.nav{display:flex;gap:28px;color:#666;font-size:13px}
-.nav a:hover{color:#007aff}
-.search-btn{border:0;background:#f4f4f6;border-radius:30px;padding:9px 15px;color:#555}
-.container{max-width:1050px;margin:auto;padding:0 22px}
-.hero{padding-top:58px;padding-bottom:40px}
-.eyebrow{font-size:12px;color:#86868b;font-weight:650;letter-spacing:1px}
-h1{font-size:45px;letter-spacing:-2px;line-height:1.16;margin:12px 0}
-.subtitle{font-size:16px;color:#86868b}
-.search{width:100%;max-width:510px;background:#f5f5f7;border:0;border-radius:12px;padding:15px 18px;margin-top:26px;outline:none;font-size:14px}
-.feature{margin:15px 0 48px;border-radius:25px;overflow:hidden;background:#e9eaff;min-height:285px;display:grid;grid-template-columns:1.05fr .95fr;position:relative}
-.feature-copy{padding:37px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.pill{font-size:11px;font-weight:650;background:#fff;padding:7px 12px;border-radius:20px;color:#6464bc}
-.feature h2{font-size:32px;letter-spacing:-1.3px;margin:17px 0 10px;line-height:1.25}
-.feature p{font-size:14px;color:#686b83;line-height:1.8}
-.feature button{border:0;background:#222;color:white;border-radius:30px;padding:11px 20px;margin-top:12px;font-size:13px}
-.art{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#bfcaff,#e6d8ff)}
-.orb{width:205px;height:205px;border-radius:48px;transform:rotate(-12deg);background:linear-gradient(140deg,#716cf5,#d6a5ff 60%,#f9d5eb);box-shadow:0 25px 50px #7661bb45;display:grid;place-items:center;font-size:85px}
-.section{margin:38px 0}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.section-title h2{font-size:23px;letter-spacing:-.7px;margin:0}
-.section-title span{font-size:12px;color:#007aff}
-.rail{display:flex;gap:20px;overflow-x:auto;padding:3px 2px 16px;scrollbar-width:thin}
-.app-card{width:245px;min-width:245px;display:flex;align-items:center;gap:13px;padding:11px 0;cursor:pointer}
-.app-card:hover .app-name{color:#007aff}
-.app-icon{width:68px;height:68px;flex-shrink:0;border-radius:17px;display:grid;place-items:center;font-size:34px;box-shadow:0 3px 10px #00000012}
+body{margin:0;background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:rgba(255,255,255,.92);position:sticky;top:0;z-index:5;border-bottom:1px solid #eee;backdrop-filter:blur(15px)}
+.top{max-width:1100px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#087cff}
+.top small{color:#888}
+main{max-width:1100px;margin:auto;padding:25px 22px 90px}
+.hero{background:linear-gradient(120deg,#dcecff,#f0eaff);border-radius:25px;padding:35px;margin-bottom:30px;min-height:190px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.hero h1{font-size:32px;margin:0 0 10px}
+.hero p{color:#666;margin:0}
+.hero-icon{font-size:75px}
+.search{width:100%;border:0;outline:0;background:#fff;border-radius:15px;padding:16px 18px;font-size:15px;margin:0 0 28px;box-shadow:0 2px 12px #00000008}
+.section{font-size:22px;font-weight:750;margin:30px 0 17px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.category{background:white;border:1px solid #eee;border-radius:30px;padding:10px 17px;cursor:pointer;color:#444}
+.category:hover{background:#eaf3ff;color:#087cff}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.app-card{background:white;border-radius:18px;padding:17px;display:flex;align-items:center;gap:13px;min-width:0;cursor:pointer;transition:.2s}
+.app-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px #0000000b}
+.app-icon{width:57px;height:57px;border-radius:15px;background:#f1f1f5;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;overflow:hidden}
+.app-icon img{width:100%;height:100%;object-fit:cover}
 .app-info{min-width:0;flex:1}
-.app-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-desc{font-size:11px;color:#8a8a90;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.app-category{font-size:10px;color:#aaa;margin-top:6px}
-.get{background:#f1f1f4;border:0;border-radius:20px;padding:7px 15px;font-size:12px;font-weight:700;color:#007aff}
-.charts{border-top:1px solid #eee}
-.chart{display:flex;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid #eee;cursor:pointer}
-.rank{width:23px;color:#888;font-size:14px;text-align:center}
-.chart-icon{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;font-size:26px;flex-shrink:0}
-.chart-info{flex:1;min-width:0}
-.chart-name{font-size:14px;font-weight:650}
-.chart-desc{font-size:11px;color:#999;margin-top:5px}
-.chart-get{color:#007aff;font-size:12px;background:#f3f3f5;padding:7px 17px;border-radius:20px}
-.category-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.category{background:#f5f5f7;border-radius:15px;padding:19px 15px;cursor:pointer}
-.category:hover{background:#ededf5}
-.category-icon{font-size:25px}
-.category-name{font-size:13px;font-weight:650;margin-top:10px}
-footer{background:#f5f5f7;color:#888;padding:30px 20px;text-align:center;font-size:11px;line-height:2;margin-top:60px}
-.bottom{display:none}
-.overlay{position:fixed;inset:0;background:#0006;z-index:10;display:none;align-items:center;justify-content:center;padding:20px}
+.app-name{font-size:15px;font-weight:700;margin-bottom:5px}
+.app-desc{font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-category{font-size:11px;color:#087cff;margin-top:6px}
+.view{background:#f1f5fb;color:#087cff;border:0;border-radius:20px;padding:8px 14px;font-weight:650;cursor:pointer}
+.ranking{background:white;border-radius:18px;padding:5px 18px}
+.rank-item{display:flex;align-items:center;padding:15px 0;border-bottom:1px solid #f1f1f1;gap:13px;cursor:pointer}
+.rank-item:last-child{border:0}
+.rank-number{font-size:19px;font-weight:800;color:#999;width:22px}
+.rank-icon{width:43px;height:43px;border-radius:12px;background:#f1f1f5;display:flex;align-items:center;justify-content:center;font-size:23px;overflow:hidden}
+.rank-icon img{width:100%;height:100%;object-fit:cover}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-weight:650;font-size:14px}
+.rank-desc{font-size:12px;color:#999;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:30px;text-align:center;color:#999;background:white;border-radius:16px}
+footer{text-align:center;color:#aaa;font-size:12px;padding:30px 0}
+.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:10;align-items:center;justify-content:center;padding:18px}
 .overlay.show{display:flex}
-.dialog{width:100%;max-width:440px;background:white;border-radius:24px;padding:27px;position:relative;max-height:85vh;overflow:auto}
-.close{position:absolute;right:20px;top:18px;border:0;background:#f2f2f5;border-radius:50%;width:32px;height:32px}
-.detail-icon{font-size:56px}
-.detail-title{font-size:25px;margin:12px 0 5px}
-.detail-desc{color:#888;font-size:13px;line-height:1.8}
-.detail-meta{margin-top:20px;padding:15px 0;border-top:1px solid #eee;color:#777;font-size:13px;line-height:2}
-.download{display:block;background:#007aff;color:white;text-align:center;border-radius:25px;padding:13px;margin-top:18px;font-size:14px;font-weight:650}
-.no-download{background:#eee;color:#888}
+.modal{background:white;border-radius:23px;width:100%;max-width:420px;padding:25px;position:relative}
+.close{position:absolute;right:17px;top:15px;border:0;background:#f1f1f1;border-radius:50%;width:32px;height:32px;font-size:19px;cursor:pointer}
+.detail-head{display:flex;align-items:center;gap:16px;margin:15px 0 20px}
+.detail-icon{width:75px;height:75px;border-radius:19px;background:#f1f1f5;display:flex;align-items:center;justify-content:center;font-size:38px;overflow:hidden}
+.detail-icon img{width:100%;height:100%;object-fit:cover}
+.detail-title{font-size:21px;font-weight:750}
+.detail-category{color:#888;font-size:13px;margin-top:6px}
+.detail-desc{color:#666;font-size:14px;line-height:1.8;margin:18px 0}
+.detail-meta{font-size:13px;color:#888;line-height:2}
+.download{display:block;text-align:center;background:#087cff;color:white;text-decoration:none;padding:14px;border-radius:25px;font-weight:700;margin-top:20px}
+.download.disabled{background:#ddd;color:#777;pointer-events:none}
+.notice{font-size:12px;color:#999;line-height:1.6;margin-top:12px}
 @media(max-width:650px){
-.header{height:57px;padding:0 17px}
-.nav{display:none}
-.container{padding:0 19px}
-.hero{padding-top:39px}
-h1{font-size:36px}
-.subtitle{font-size:14px}
-.feature{grid-template-columns:1fr;min-height:0}
-.feature-copy{padding:25px}
-.feature h2{font-size:26px}
-.art{height:165px}
-.orb{width:115px;height:115px;border-radius:30px;font-size:52px}
-.section-title h2{font-size:20px}
-.category-list{grid-template-columns:repeat(2,1fr)}
-.bottom{position:fixed;bottom:0;left:0;right:0;height:65px;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center;z-index:6}
-.bottom a{font-size:11px;color:#777;text-align:center}
-.bottom b{display:block;font-size:20px;margin-bottom:3px}
-footer{padding-bottom:85px}
+main{padding:18px 15px 80px}
+.hero{padding:25px;min-height:160px}
+.hero h1{font-size:25px}
+.hero-icon{font-size:55px}
+.apps{grid-template-columns:1fr}
+.top{padding:15px}
 }
 </style>
 </head>
 <body>
-<header class="header">
-<a href="#" class="brand">JM <span>Store.</span></a>
-<nav class="nav">
-<a href="#">今日</a><a href="#recommend">应用</a><a href="#charts">排行榜</a><a href="#categories">分类</a>
-</nav>
-<button class="search-btn" onclick="document.getElementById('search').focus()">⌕ 搜索</button>
+
+<header>
+  <div class="top">
+    <div class="logo">JM <span>STORE</span></div>
+    <small>精品应用 · 精选推荐</small>
+  </div>
 </header>
 
-<main class="container">
-<section class="hero">
-<div class="eyebrow">WELCOME TO JM STORE</div>
-<h1>好应用，<br>让生活更简单。</h1>
-<div class="subtitle">发现值得拥有的 iOS 应用。</div>
-<input class="search" id="search" placeholder="搜索应用名称或功能..." oninput="render()">
-</section>
+<main>
+  <section class="hero">
+    <div>
+      <h1>发现更多精彩应用</h1>
+      <p>探索好用、有趣、实用的 iOS 应用</p>
+    </div>
+    <div class="hero-icon">📱</div>
+  </section>
 
-<section class="feature">
-<div class="feature-copy">
-<span class="pill">JM · 今日精选</span>
-<h2>发现你的<br>下一款好应用。</h2>
-<p>探索精选工具、效率软件与更多有趣应用。</p>
-<button onclick="document.getElementById('recommend').scrollIntoView({behavior:'smooth'})">开始探索 →</button>
-</div>
-<div class="art"><div class="orb">✦</div></div>
-</section>
+  <input id="search" class="search" placeholder="🔍 搜索应用名称、分类..." />
 
-<section class="section" id="recommend">
-<div class="section-title"><h2>推荐应用</h2><span>查看更多 →</span></div>
-<div class="rail" id="recommended"></div>
-</section>
+  <div class="section">应用分类</div>
+  <div class="categories" id="categories">
+    <button class="category" data-category="">全部应用</button>
+  </div>
 
-<section class="section" id="charts">
-<div class="section-title"><h2>热门排行榜</h2><span>TOP APPS</span></div>
-<div class="charts" id="ranking"></div>
-</section>
+  <div class="section">✨ 精品推荐</div>
+  <div class="apps" id="recommended">
+    <div class="empty">正在加载应用...</div>
+  </div>
 
-<section class="section" id="categories">
-<div class="section-title"><h2>探索分类</h2></div>
-<div class="category-list">
-<div class="category" onclick="filterCategory('效率工具')"><div class="category-icon">⚡</div><div class="category-name">效率工具</div></div>
-<div class="category" onclick="filterCategory('摄影创作')"><div class="category-icon">📷</div><div class="category-name">摄影创作</div></div>
-<div class="category" onclick="filterCategory('娱乐影音')"><div class="category-icon">🎬</div><div class="category-name">娱乐影音</div></div>
-<div class="category" onclick="filterCategory('其他应用')"><div class="category-icon">✦</div><div class="category-name">其他应用</div></div>
-</div>
-</section>
+  <div class="section">🏆 应用排行榜</div>
+  <div class="ranking" id="ranking">
+    <div class="empty">正在加载排行榜...</div>
+  </div>
+
+  <footer>JM STORE · 精品应用分享平台</footer>
 </main>
 
-<footer>JM STORE · DISCOVER SOMETHING GREAT<br>应用信息及安装条件以实际发布版本为准。</footer>
-
-<nav class="bottom">
-<a href="#"><b>⌂</b>今日</a>
-<a href="#recommend"><b>▦</b>应用</a>
-<a href="#charts"><b>↗</b>排行</a>
-<a href="#categories"><b>◉</b>分类</a>
-</nav>
-
-<div class="overlay" id="overlay" onclick="if(event.target===this)closeDetail()">
-<div class="dialog">
-<button class="close" onclick="closeDetail()">✕</button>
-<div id="detail"></div>
-</div>
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" id="close">×</button>
+    <div id="detail"></div>
+  </div>
 </div>
 
 <script>
-
 let apps = [];
+let currentCategory = "";
+
+const $ = id => document.getElementById(id);
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
 
 async function loadApps() {
   try {
-    const response = await fetch("./apps.json");
-    if (!response.ok) throw new Error("数据文件读取失败");
+    const response = await fetch("./apps.json?v=" + Date.now());
+    if (!response.ok) throw new Error("apps.json 请求失败：" + response.status);
 
     const data = await response.json();
+    if (!Array.isArray(data.apps)) throw new Error("apps.json 中没有 apps 数组");
 
-    apps = (data.apps || []).map((a, i) => ({
+    apps = data.apps.map((a, i) => ({
       id: a.id ?? i + 1,
       name: a.name || "未命名应用",
       icon: a.icon || "📱",
       icon_url: a.icon_url || "",
-      color: "#f1f1f5",
       category: a.category || "其他应用",
       version: a.version || "1.0.0",
       desc: a.description || "",
-      url: a.ipa_url || ""
+      url: a.ipa_url || "",
+      signed: a.signed === true
     }));
 
+    renderCategories();
     render();
   } catch (error) {
-    document.getElementById("recommended").innerHTML =
-      "<p>应用数据加载失败，请检查 apps.json 文件。</p>";
     console.error(error);
+    $("recommended").innerHTML =
+      '<div class="empty">应用加载失败，请检查 apps.json 文件和网页地址。<br><br>' +
+      safeText(error.message) + '</div>';
+    $("ranking").innerHTML = "";
   }
 }
 
-function card(a) {
-  const icon = a.icon_url
-    ? `<img src="${a.icon_url}" style="width:100%;height:100%;object-fit:cover;border-radius:17px">`
-    : a.icon;
+function iconHTML(a, className) {
+  return a.icon_url
+    ? `<div class="${className}"><img src="${safeText(a.icon_url)}" alt=""></div>`
+    : `<div class="${className}">${safeText(a.icon)}</div>`;
+}
 
-  return `<div class="app-card" onclick="showDetail(${a.id})">
-    <div class="app-icon" style="background:${a.color}">${icon}</div>
-    <div class="app-info">
-      <div class="app-name">${a.name}</div>
-      <div class="app-desc">${a.desc}</div>
-      <div class="app-category">${a.category}</div>
-    </div>
-    <button class="get" onclick="event.stopPropagation();showDetail(${a.id})">查看</button>
-  </div>`;
+function renderCategories() {
+  const categories = [...new Set(apps.map(a => a.category))];
+  $("categories").innerHTML =
+    '<button class="category" data-category="">全部应用</button>' +
+    categories.map(c =>
+      `<button class="category" data-category="${safeText(c)}">${safeText(c)}</button>`
+    ).join("");
 }
 
 function render() {
-  const q = document.getElementById("search").value.trim().toLowerCase();
+  const q = $("search").value.trim().toLowerCase();
 
   const items = apps.filter(a =>
-    (a.name + " " + a.desc + " " + a.category)
-      .toLowerCase().includes(q)
+    (!currentCategory || a.category === currentCategory) &&
+    (a.name + " " + a.desc + " " + a.category).toLowerCase().includes(q)
   );
 
-  document.getElementById("recommended").innerHTML =
-    items.length ? items.map(card).join("") : "<p>没有找到相关应用</p>";
-
-  document.getElementById("ranking").innerHTML = items.map((a, i) =>
-    `<div class="chart" onclick="showDetail(${a.id})">
-      <div class="rank">${i + 1}</div>
-      <div class="chart-icon" style="background:${a.color}">${a.icon}</div>
-      <div class="chart-info">
-        <div class="chart-name">${a.name}</div>
-        <div class="chart-desc">${a.category} · ${a.desc}</div>
+  $("recommended").innerHTML = items.length
+    ? items.map(a => `
+      <div class="app-card" data-id="${a.id}">
+        ${iconHTML(a,"app-icon")}
+        <div class="app-info">
+          <div class="app-name">${safeText(a.name)}</div>
+          <div class="app-desc">${safeText(a.desc)}</div>
+          <div class="app-category">${safeText(a.category)} · ${safeText(a.version)}</div>
+        </div>
+        <button class="view" data-id="${a.id}">查看</button>
       </div>
-      <span class="chart-get">查看</span>
-    </div>`
-  ).join("");
-}
+    `).join("")
+    : '<div class="empty">没有找到相关应用</div>';
 
-function filterCategory(c) {
-  document.getElementById("search").value = c;
-  render();
-  document.getElementById("recommend").scrollIntoView({behavior:"smooth"});
+  $("ranking").innerHTML = items.length
+    ? items.map((a,i) => `
+      <div class="rank-item" data-id="${a.id}">
+        <div class="rank-number">${i+1}</div>
+        ${iconHTML(a,"rank-icon")}
+        <div class="rank-info">
+          <div class="rank-name">${safeText(a.name)}</div>
+          <div class="rank-desc">${safeText(a.category)} · ${safeText(a.desc)}</div>
+        </div>
+        <span style="color:#087cff;font-size:13px">查看 ›</span>
+      </div>
+    `).join("")
+    : '<div class="empty">暂无应用</div>';
 }
 
 function showDetail(id) {
-  const a = apps.find(x => x.id === id);
+  const a = apps.find(x => String(x.id) === String(id));
   if (!a) return;
 
-  const icon = a.icon_url
-    ? `<img src="${a.icon_url}" style="width:65px;height:65px;border-radius:16px;object-fit:cover">`
-    : a.icon;
-
-  document.getElementById("detail").innerHTML =
-    `<div class="detail-icon">${icon}</div>
-    <h2 class="detail-title">${a.name}</h2>
-    <div class="detail-desc">${a.desc}</div>
+  $("detail").innerHTML = `
+    <div class="detail-head">
+      ${iconHTML(a,"detail-icon")}
+      <div>
+        <div class="detail-title">${safeText(a.name)}</div>
+        <div class="detail-category">${safeText(a.category)}</div>
+      </div>
+    </div>
+    <div class="detail-desc">${safeText(a.desc || "暂无应用介绍")}</div>
     <div class="detail-meta">
-      版本：${a.version}<br>
-      分类：${a.category}<br>
-      平台：iOS
+      版本：${safeText(a.version)}<br>
+      开发者：JM<br>
+      平台：iOS<br>
+      签名状态：${a.signed ? "已标记签名" : "未签名"}
     </div>
     ${a.url
-      ? `<a class="download" href="${a.url}" target="_blank">下载 IPA</a>`
-      : `<div class="download no-download">安装包尚未配置</div>`}`;
+      ? `<a class="download" href="${safeText(a.url)}" target="_blank" rel="noopener">下载 IPA</a>`
+      : `<div class="download disabled">安装包尚未配置</div>`}
+    <div class="notice">提示：下载 IPA 不代表可以直接安装。未签名的 IPA 需要通过合规方式签名后才能安装。</div>
+  `;
 
-  document.getElementById("overlay").classList.add("show");
+  $("overlay").classList.add("show");
 }
 
-function closeDetail() {
-  document.getElementById("overlay").classList.remove("show");
-}
+$("search").addEventListener("input", render);
+
+$("categories").addEventListener("click", e => {
+  const button = e.target.closest("[data-category]");
+  if (!button) return;
+  currentCategory = button.dataset.category;
+  render();
+});
+
+document.addEventListener("click", e => {
+  const item = e.target.closest("[data-id]");
+  if (item) showDetail(item.dataset.id);
+});
+
+$("close").addEventListener("click", () => $("overlay").classList.remove("show"));
+
+$("overlay").addEventListener("click", e => {
+  if (e.target === $("overlay")) $("overlay").classList.remove("show");
+});
 
 loadApps();
-
 </script>
 </body>
 </html>
