@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>JM IPA STORE - iOS 软件源</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#202438;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#111827;color:white;padding:25px 18px 30px}
+nav,.wrap{max-width:1050px;margin:auto}
+.brand{font-size:23px;font-weight:800;letter-spacing:1px}
+.brand span{color:#9b82ff}
+.sub{color:#aeb7cb;font-size:13px;margin-top:7px}
+.search{margin-top:22px;width:100%;padding:14px 16px;border:0;border-radius:12px;font-size:15px;outline:none}
+.wrap{padding:22px 16px}
+h2{font-size:19px;margin:8px 0 17px}
+.categories{display:flex;gap:9px;overflow:auto;padding-bottom:18px}
+.cat{white-space:nowrap;border:0;background:white;padding:10px 17px;border-radius:20px;color:#555;cursor:pointer}
+.cat.active{background:#7658ed;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.app{background:white;border-radius:16px;padding:17px;box-shadow:0 4px 18px #19213a0b;cursor:pointer}
+.appicon{width:58px;height:58px;border-radius:15px;background:#eee9ff;display:grid;place-items:center;font-size:30px}
+.name{font-weight:700;margin-top:13px}
+.desc{font-size:12px;color:#8990a0;margin-top:6px;min-height:32px}
+.version{font-size:11px;color:#8a75e8;margin-top:12px}
+.install{display:block;text-align:center;background:#7658ed;color:white;text-decoration:none;padding:10px;border-radius:9px;margin-top:13px;font-size:13px}
+.empty{color:#999;padding:30px;text-align:center;grid-column:1/-1}
+footer{text-align:center;color:#999;padding:40px 15px;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.dialog{background:white;border-radius:18px;padding:25px;width:100%;max-width:400px}
+.close{float:right;border:0;background:#eee;padding:7px 12px;border-radius:8px}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.app{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<div class="brand">JM <span>IPA STORE</span></div>
+<div class="sub">发现优质 iOS 应用 · 简洁 · 便捷</div>
+<input id="search" class="search" placeholder="搜索 APP 名称..." oninput="render()">
+</nav>
+</header>
+<main class="wrap">
+<h2>软件分类</h2>
+<div class="categories" id="categories"></div>
+<h2>全部应用</h2>
+<div class="grid" id="apps"></div>
+</main>
+<footer>JM IPA STORE · iOS 软件展示中心<br>仅展示拥有合法分发权限的应用</footer>
+<div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('show')">
+<div class="dialog">
+<button class="close" onclick="document.getElementById('modal').classList.remove('show')">关闭</button>
+<div id="detail"></div>
+</div>
+</div>
+<script>
+const data=[
+{id:1,name:"示例应用 A",icon:"📱",category:"工具",version:"1.0.0",desc:"这里填写 APP 的功能介绍。",url:""},
+{id:2,name:"示例应用 B",icon:"🎨",category:"娱乐",version:"1.0.0",desc:"这里填写 APP 的功能介绍。",url:""},
+{id:3,name:"示例应用 C",icon:"⚡",category:"工具",version:"1.0.0",desc:"这里填写 APP 的功能介绍。",url:""}
+];
+let selected="全部";
+const cats=["全部",...new Set(data.map(x=>x.category))];
+document.getElementById("categories").innerHTML=cats.map(c=>`<button class="cat ${c==="全部"?"active":""}" onclick="choose('${c}',this)">${c}</button>`).join("");
+function choose(c,b){selected=c;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let items=data.filter(x=>(selected==="全部"||x.category===selected)&&x.name.toLowerCase().includes(q));
+document.getElementById("apps").innerHTML=items.length?items.map(x=>`
+<div class="app" onclick="detail(${x.id})">
+<div class="appicon">${x.icon}</div><div class="name">${x.name}</div>
+<div class="desc">${x.desc}</div><div class="version">版本 ${x.version}</div>
+<div class="install">查看详情</div></div>`).join(""):'<div class="empty">没有找到相关应用</div>';
+}
+function detail(id){
+let x=data.find(a=>a.id===id);
+document.getElementById("detail").innerHTML=`<div style="font-size:45px">${x.icon}</div><h2>${x.name}</h2><p>${x.desc}</p><p>版本：${x.version}</p><p>分类：${x.category}</p>${x.url?`<a class="install" href="${x.url}">下载应用</a>`:'<p style="color:#999">等待上传合法分发的安装包</p>'}`;
+document.getElementById("modal").classList.add("show");
+}
+render();
+</script>
+</body>
+</html>
