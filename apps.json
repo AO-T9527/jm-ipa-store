@@ -1,0 +1,35 @@
+
+{
+  "store_name": "JM STORE",
+  "version": "1.0",
+  "apps": [
+    {
+      "id": 1,
+      "name": "JM 示例工具",
+      "icon": "⚡",
+      "icon_url": "",
+      "category": "效率工具",
+      "version": "1.0.0",
+      "description": "实用的 iOS 效率工具。",
+      "developer": "JM",
+      "ipa_url": "",
+      "manifest_url": "",
+      "signed": false,
+      "featured": true
+    },
+    {
+      "id": 2,
+      "name": "创意相机",
+      "icon": "📷",
+      "icon_url": "",
+      "category": "摄影创作",
+      "version": "1.0.0",
+      "description": "记录生活中的精彩瞬间。",
+      "developer": "JM",
+      "ipa_url": "",
+      "manifest_url": "",
+      "signed": false,
+      "featured": false
+    }
+  ]
+}
