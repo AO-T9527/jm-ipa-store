@@ -39,7 +39,11 @@ jobs:
           import plistlib
           import hashlib
           from io import BytesIO
-          from PIL import Image
+          from urllib.parse import unquote
+          from PIL import Image, ImageFile
+
+          # 允许读取不完整的 PNG
+          ImageFile.LOAD_TRUNCATED_IMAGES = True
 
           os.makedirs("icons", exist_ok=True)
 
@@ -57,21 +61,20 @@ jobs:
           apps = data.get("apps", [])
           success = 0
 
-          def find_icon(z, app_dir, info):
+          def find_icon_paths(z, app_dir, info):
               names = []
 
-              icon_files = info.get("CFBundleIconFiles", [])
-              names.extend(icon_files)
+              names.extend(info.get("CFBundleIconFiles", []))
 
               primary = info.get("CFBundleIcons", {}).get(
                   "CFBundlePrimaryIcon", {}
               )
               names.extend(primary.get("CFBundleIconFiles", []))
 
-              for item in info.get("CFBundleIcons~ipad", {}).get(
+              ipad = info.get("CFBundleIcons~ipad", {}).get(
                   "CFBundlePrimaryIcon", {}
-              ).get("CFBundleIconFiles", []):
-                  names.append(item)
+              )
+              names.extend(ipad.get("CFBundleIconFiles", []))
 
               paths = [
                   p for p in z.namelist()
@@ -80,6 +83,7 @@ jobs:
               ]
 
               matches = []
+
               for name in names:
                   for path in paths:
                       base = os.path.basename(path)
@@ -92,10 +96,7 @@ jobs:
                       if "icon" in os.path.basename(p).lower()
                   ]
 
-              if not matches:
-                  return None
-
-              return matches[-1]
+              return list(dict.fromkeys(matches))
 
           for ipa in ipa_files:
               print("\n正在处理：", ipa)
@@ -116,41 +117,81 @@ jobs:
                       app_dir = plist_path.rsplit("/", 1)[0]
                       info = plistlib.loads(z.read(plist_path))
 
-                      bundle_id = info.get(
-                          "CFBundleIdentifier", ""
-                      )
+                      bundle_id = info.get("CFBundleIdentifier", "")
                       app_name = (
                           info.get("CFBundleDisplayName")
                           or info.get("CFBundleName")
                           or os.path.basename(ipa).replace(".ipa", "")
                       )
 
-                      icon_path = find_icon(z, app_dir, info)
+                      candidates = find_icon_paths(z, app_dir, info)
 
-                      if not icon_path:
-                          print("未找到独立 PNG 图标，可能使用 Assets.car：", app_name)
+                      if not candidates:
+                          print("没有找到独立 PNG，可能图标在 Assets.car：", app_name)
                           continue
 
-                      image_data = z.read(icon_path)
-                      image = Image.open(BytesIO(image_data)).convert("RGBA")
-                      image.thumbnail((512, 512))
+                      best_image = None
+                      best_area = 0
+                      best_path = None
+
+                      for icon_path in candidates:
+                          try:
+                              image_data = z.read(icon_path)
+
+                              image = Image.open(
+                                  BytesIO(image_data)
+                              )
+                              image.load()
+                              image = image.convert("RGBA")
+
+                              area = image.width * image.height
+
+                              print(
+                                  "候选图标：",
+                                  icon_path,
+                                  image.size
+                              )
+
+                              if area > best_area:
+                                  best_area = area
+                                  best_image = image.copy()
+                                  best_path = icon_path
+
+                          except Exception as e:
+                              print(
+                                  "跳过损坏图标：",
+                                  icon_path,
+                                  str(e)
+                              )
+
+                      if best_image is None:
+                          print("所有 PNG 均无法读取：", app_name)
+                          continue
+
+                      best_image.thumbnail((512, 512))
 
                       slug = hashlib.sha1(
                           (bundle_id or app_name).encode("utf-8")
                       ).hexdigest()[:12]
 
                       output = f"icons/{slug}.png"
-                      image.save(output, "PNG")
+                      best_image.save(output, "PNG")
 
-                      print("图标成功：", output)
+                      print("成功提取：", best_path)
+                      print("图标保存位置：", output)
 
                       matched = False
+                      ipa_basename = os.path.basename(ipa)
 
                       for app in apps:
+                          app_ipa = unquote(
+                              app.get("ipa_url", "").split("/")[-1]
+                          )
+
                           if (
                               app.get("bundle_id") == bundle_id
-                              or app.get("ipa_url", "").split("/")[-1]
-                              == os.path.basename(ipa)
+                              or app_ipa == ipa_basename
+                              or app.get("ipa_filename") == ipa_basename
                           ):
                               app["icon_url"] = output
                               if bundle_id:
@@ -158,8 +199,15 @@ jobs:
                               matched = True
                               break
 
+                      # 只有一个应用时，自动关联
+                      if not matched and len(apps) == 1:
+                          apps[0]["icon_url"] = output
+                          if bundle_id:
+                              apps[0]["bundle_id"] = bundle_id
+                          matched = True
+
                       if not matched:
-                          print("注意：apps.json 中没有匹配到此应用：", app_name)
+                          print("没有匹配到 apps.json 中的应用：", app_name)
 
                       success += 1
 
@@ -170,6 +218,7 @@ jobs:
               json.dump(data, f, ensure_ascii=False, indent=2)
 
           print("\n处理完成，成功提取：", success)
+
           if success == 0:
               print("没有成功提取图标，请检查 Assets.car 或 IPA 结构")
           PY
