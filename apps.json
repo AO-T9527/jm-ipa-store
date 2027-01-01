@@ -6,7 +6,7 @@
       "id": 1,
       "name": "Reloc 虚拟定位",
       "icon": "📍",
-      "icon_url": "",
+      "icon_url": "icons/20f45ec39aaf.png",
       "category": "工具应用",
       "version": "1.0.1",
       "description": "Reloc 虚拟定位应用。",
@@ -14,7 +14,8 @@
       "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/raw/refs/heads/main/Reloc%E8%99%9A%E6%8B%9F%E5%AE%9A%E4%BD%8D_1.0.1@%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97.ipa",
       "manifest_url": "",
       "signed": false,
-      "featured": true
+      "featured": true,
+      "bundle_id": "dev.reloc.ios"
     },
     {
       "id": 2,
