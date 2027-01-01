@@ -1,5 +1,5 @@
 
-name: Auto Extract IPA Icon
+name: Auto Extract IPA Icons
 
 on:
   workflow_dispatch:
@@ -24,82 +24,160 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Extract app icon
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow
+
+      - name: Extract all IPA icons
         run: |
           python - <<'PY'
-          import zipfile
-          import plistlib
           import os
           import glob
-          import shutil
+          import json
+          import zipfile
+          import plistlib
+          import hashlib
+          from io import BytesIO
+          from PIL import Image
 
-          files = glob.glob("**/*.ipa", recursive=True)
-          if not files:
+          os.makedirs("icons", exist_ok=True)
+
+          ipa_files = sorted(set(
+              glob.glob("*.ipa") +
+              glob.glob("**/*.ipa", recursive=True)
+          ))
+
+          if not ipa_files:
               raise SystemExit("没有找到 IPA 文件")
 
-          ipa = files[0]
-          print("正在处理：", ipa)
+          with open("apps.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
 
-          with zipfile.ZipFile(ipa) as z:
-              plist_files = [
-                  n for n in z.namelist()
-                  if n.endswith("/Info.plist")
-                  and "/Payload/" in n
+          apps = data.get("apps", [])
+          success = 0
+
+          def find_icon(z, app_dir, info):
+              names = []
+
+              icon_files = info.get("CFBundleIconFiles", [])
+              names.extend(icon_files)
+
+              primary = info.get("CFBundleIcons", {}).get(
+                  "CFBundlePrimaryIcon", {}
+              )
+              names.extend(primary.get("CFBundleIconFiles", []))
+
+              for item in info.get("CFBundleIcons~ipad", {}).get(
+                  "CFBundlePrimaryIcon", {}
+              ).get("CFBundleIconFiles", []):
+                  names.append(item)
+
+              paths = [
+                  p for p in z.namelist()
+                  if p.startswith(app_dir + "/")
+                  and p.lower().endswith(".png")
               ]
 
-              if not plist_files:
-                  raise SystemExit("IPA 中没有找到 Info.plist")
+              matches = []
+              for name in names:
+                  for path in paths:
+                      base = os.path.basename(path)
+                      if base == name or base.startswith(name + "@"):
+                          matches.append(path)
 
-              plist_path = plist_files[0]
-              info = plistlib.loads(z.read(plist_path))
-              app_dir = plist_path.rsplit("/", 1)[0]
-
-              icon_names = []
-              icons = info.get("CFBundleIcons", {})
-              primary = icons.get("CFBundlePrimaryIcon", {})
-              icon_names += primary.get("CFBundleIconFiles", [])
-
-              icon_names += info.get("CFBundleIconFiles", [])
-
-              candidates = []
-
-              for name in icon_names:
-                  for path in z.namelist():
-                      if path.startswith(app_dir + "/") and os.path.basename(path).startswith(name):
-                          if path.lower().endswith(".png"):
-                              candidates.append(path)
-
-              if not candidates:
-                  candidates = [
-                      p for p in z.namelist()
-                      if p.startswith(app_dir + "/")
-                      and p.lower().endswith(".png")
-                      and "icon" in os.path.basename(p).lower()
+              if not matches:
+                  matches = [
+                      p for p in paths
+                      if "icon" in os.path.basename(p).lower()
                   ]
 
-              if not candidates:
-                  raise SystemExit(
-                      "没有找到独立 PNG 图标，可能图标存放在 Assets.car 中，需要专门解析"
-                  )
+              if not matches:
+                  return None
 
-              candidates = list(dict.fromkeys(candidates))
-              candidates.sort(
-                  key=lambda p: len(p),
-                  reverse=True
-              )
+              return matches[-1]
 
-              os.makedirs("icons", exist_ok=True)
-              with z.open(candidates[-1]) as src:
-                  with open("icons/reloc.png", "wb") as dst:
-                      shutil.copyfileobj(src, dst)
+          for ipa in ipa_files:
+              print("\n正在处理：", ipa)
 
-              print("图标已保存：icons/reloc.png")
+              try:
+                  with zipfile.ZipFile(ipa) as z:
+                      plist_paths = [
+                          p for p in z.namelist()
+                          if p.endswith("/Info.plist")
+                          and p.startswith("Payload/")
+                      ]
+
+                      if not plist_paths:
+                          print("跳过：没有找到 Payload 中的 Info.plist")
+                          continue
+
+                      plist_path = plist_paths[0]
+                      app_dir = plist_path.rsplit("/", 1)[0]
+                      info = plistlib.loads(z.read(plist_path))
+
+                      bundle_id = info.get(
+                          "CFBundleIdentifier", ""
+                      )
+                      app_name = (
+                          info.get("CFBundleDisplayName")
+                          or info.get("CFBundleName")
+                          or os.path.basename(ipa).replace(".ipa", "")
+                      )
+
+                      icon_path = find_icon(z, app_dir, info)
+
+                      if not icon_path:
+                          print("未找到独立 PNG 图标，可能使用 Assets.car：", app_name)
+                          continue
+
+                      image_data = z.read(icon_path)
+                      image = Image.open(BytesIO(image_data)).convert("RGBA")
+                      image.thumbnail((512, 512))
+
+                      slug = hashlib.sha1(
+                          (bundle_id or app_name).encode("utf-8")
+                      ).hexdigest()[:12]
+
+                      output = f"icons/{slug}.png"
+                      image.save(output, "PNG")
+
+                      print("图标成功：", output)
+
+                      matched = False
+
+                      for app in apps:
+                          if (
+                              app.get("bundle_id") == bundle_id
+                              or app.get("ipa_url", "").split("/")[-1]
+                              == os.path.basename(ipa)
+                          ):
+                              app["icon_url"] = output
+                              if bundle_id:
+                                  app["bundle_id"] = bundle_id
+                              matched = True
+                              break
+
+                      if not matched:
+                          print("注意：apps.json 中没有匹配到此应用：", app_name)
+
+                      success += 1
+
+              except Exception as e:
+                  print("处理失败：", ipa, str(e))
+
+          with open("apps.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+
+          print("\n处理完成，成功提取：", success)
+          if success == 0:
+              print("没有成功提取图标，请检查 Assets.car 或 IPA 结构")
           PY
 
-      - name: Commit icon
+      - name: Commit generated icons
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add icons/reloc.png
-          git commit -m "Auto extract Reloc app icon" || echo "No changes"
+          git add icons/ apps.json
+          git commit -m "Automatically extract IPA icons" || echo "No changes to commit"
           git push
