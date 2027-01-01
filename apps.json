@@ -4,18 +4,19 @@
   "apps": [
     {
       "id": 1,
-      "name": "Reloc 虚拟定位",
+      "name": "Reloc",
       "icon": "📍",
       "icon_url": "icons/20f45ec39aaf.png",
       "category": "工具应用",
       "version": "1.0.1",
       "description": "Reloc 虚拟定位应用。",
       "developer": "JM",
-      "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/raw/refs/heads/main/Reloc%E8%99%9A%E6%8B%9F%E5%AE%9A%E4%BD%8D_1.0.1@%E5%B7%A8%E9%AD%94%E5%95%86%E5%BA%97.ipa",
+      "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/releases/download/batch-1/Reloc._1.0.1%40.ipa",
       "manifest_url": "",
       "signed": false,
       "featured": true,
-      "bundle_id": "dev.reloc.ios"
+      "bundle_id": "dev.reloc.ios",
+      "ipa_filename": "Reloc._1.0.1@.ipa"
     },
     {
       "id": 2,
@@ -30,6 +31,52 @@
       "manifest_url": "",
       "signed": false,
       "featured": false
+    },
+    {
+      "id": 3,
+      "icon": "📦",
+      "category": "未分类",
+      "description": "请补充应用介绍。",
+      "developer": "JM",
+      "manifest_url": "",
+      "signed": false,
+      "featured": false,
+      "name": "玻璃助手",
+      "version": "1.6.9",
+      "bundle_id": "com.ssdsl.qqglasshelper",
+      "ipa_filename": "_1.6.9@.ipa",
+      "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/releases/download/batch-1/_1.6.9%40.ipa",
+      "icon_url": "icons/f858c05ea69f.png"
+    },
+    {
+      "id": 4,
+      "icon": "📦",
+      "category": "未分类",
+      "description": "请补充应用介绍。",
+      "developer": "JM",
+      "manifest_url": "",
+      "signed": false,
+      "featured": false,
+      "name": "WidgetIntentExtension",
+      "version": "16.10.1",
+      "bundle_id": "com.sina.weibo.WidgetIntentExtension",
+      "ipa_filename": "_16.10.1_TF.@.ipa",
+      "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/releases/download/batch-1/_16.10.1_TF.%40.ipa"
+    },
+    {
+      "id": 5,
+      "icon": "📦",
+      "category": "未分类",
+      "description": "请补充应用介绍。",
+      "developer": "JM",
+      "manifest_url": "",
+      "signed": false,
+      "featured": false,
+      "name": "MegaUIKit",
+      "version": "1.1.16",
+      "bundle_id": "org.cocoapods.MegaUIKit",
+      "ipa_filename": "_7.29.21_.@.ipa",
+      "ipa_url": "https://github.com/AO-T9527/jm-ipa-store/releases/download/batch-1/_7.29.21_.%40.ipa"
     }
   ]
 }
