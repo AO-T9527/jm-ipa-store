@@ -1,23 +1,22 @@
 
-name: Auto Extract IPA Icons
+name: JM STORE Release Auto Publish
 
 on:
-  workflow_dispatch:
-  push:
-    paths:
-      - '**.ipa'
-      - '**/*.ipa'
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
 jobs:
-  extract:
+  publish:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -29,7 +28,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install pillow
 
-      - name: Extract all IPA icons
+      - name: Download all IPA files from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p incoming
+          gh release download "$GITHUB_REF_NAME" \
+            --pattern "*.ipa" \
+            --dir incoming
+
+      - name: Automatically publish apps
         run: |
           python - <<'PY'
           import os
@@ -39,29 +47,27 @@ jobs:
           import plistlib
           import hashlib
           from io import BytesIO
-          from urllib.parse import unquote
+          from urllib.parse import quote
           from PIL import Image, ImageFile
 
-          # 允许读取不完整的 PNG
           ImageFile.LOAD_TRUNCATED_IMAGES = True
 
           os.makedirs("icons", exist_ok=True)
 
-          ipa_files = sorted(set(
-              glob.glob("*.ipa") +
-              glob.glob("**/*.ipa", recursive=True)
-          ))
+          files = sorted(glob.glob("incoming/*.ipa"))
 
-          if not ipa_files:
+          if not files:
               raise SystemExit("没有找到 IPA 文件")
 
           with open("apps.json", "r", encoding="utf-8") as f:
               data = json.load(f)
 
-          apps = data.get("apps", [])
-          success = 0
+          apps = data.setdefault("apps", [])
 
-          def find_icon_paths(z, app_dir, info):
+          repository = os.environ["GITHUB_REPOSITORY"]
+          tag = quote(os.environ["GITHUB_REF_NAME"], safe="")
+
+          def get_icon(z, app_dir, info):
               names = []
 
               names.extend(info.get("CFBundleIconFiles", []))
@@ -96,21 +102,41 @@ jobs:
                       if "icon" in os.path.basename(p).lower()
                   ]
 
-              return list(dict.fromkeys(matches))
+              best = None
+              best_area = 0
 
-          for ipa in ipa_files:
-              print("\n正在处理：", ipa)
+              for path in dict.fromkeys(matches):
+                  try:
+                      image = Image.open(BytesIO(z.read(path)))
+                      image.load()
+                      image = image.convert("RGBA")
+                      area = image.width * image.height
+
+                      if area > best_area:
+                          best = image.copy()
+                          best_area = area
+
+                  except Exception as e:
+                      print("跳过无法读取的图标：", path, e)
+
+              return best
+
+          published = 0
+
+          for ipa in files:
+              filename = os.path.basename(ipa)
+              print("\n正在识别：", filename)
 
               try:
                   with zipfile.ZipFile(ipa) as z:
                       plist_paths = [
                           p for p in z.namelist()
-                          if p.endswith("/Info.plist")
-                          and p.startswith("Payload/")
+                          if p.startswith("Payload/")
+                          and p.endswith("/Info.plist")
                       ]
 
                       if not plist_paths:
-                          print("跳过：没有找到 Payload 中的 Info.plist")
+                          print("跳过：找不到 Info.plist")
                           continue
 
                       plist_path = plist_paths[0]
@@ -118,115 +144,100 @@ jobs:
                       info = plistlib.loads(z.read(plist_path))
 
                       bundle_id = info.get("CFBundleIdentifier", "")
-                      app_name = (
+                      name = (
                           info.get("CFBundleDisplayName")
                           or info.get("CFBundleName")
-                          or os.path.basename(ipa).replace(".ipa", "")
+                          or filename[:-4]
                       )
 
-                      candidates = find_icon_paths(z, app_dir, info)
+                      version = (
+                          info.get("CFBundleShortVersionString")
+                          or info.get("CFBundleVersion")
+                          or "1.0.0"
+                      )
 
-                      if not candidates:
-                          print("没有找到独立 PNG，可能图标在 Assets.car：", app_name)
+                      if not bundle_id:
+                          print("跳过：没有 Bundle ID")
                           continue
-
-                      best_image = None
-                      best_area = 0
-                      best_path = None
-
-                      for icon_path in candidates:
-                          try:
-                              image_data = z.read(icon_path)
-
-                              image = Image.open(
-                                  BytesIO(image_data)
-                              )
-                              image.load()
-                              image = image.convert("RGBA")
-
-                              area = image.width * image.height
-
-                              print(
-                                  "候选图标：",
-                                  icon_path,
-                                  image.size
-                              )
-
-                              if area > best_area:
-                                  best_area = area
-                                  best_image = image.copy()
-                                  best_path = icon_path
-
-                          except Exception as e:
-                              print(
-                                  "跳过损坏图标：",
-                                  icon_path,
-                                  str(e)
-                              )
-
-                      if best_image is None:
-                          print("所有 PNG 均无法读取：", app_name)
-                          continue
-
-                      best_image.thumbnail((512, 512))
 
                       slug = hashlib.sha1(
-                          (bundle_id or app_name).encode("utf-8")
+                          bundle_id.encode("utf-8")
                       ).hexdigest()[:12]
 
-                      output = f"icons/{slug}.png"
-                      best_image.save(output, "PNG")
+                      icon_url = ""
+                      image = get_icon(z, app_dir, info)
 
-                      print("成功提取：", best_path)
-                      print("图标保存位置：", output)
+                      if image:
+                          image.thumbnail((512, 512))
+                          icon_url = f"icons/{slug}.png"
+                          image.save(icon_url, "PNG")
+                          print("图标提取成功：", icon_url)
+                      else:
+                          print("没有找到可读取的 PNG 图标")
 
-                      matched = False
-                      ipa_basename = os.path.basename(ipa)
+                      ipa_url = (
+                          f"https://github.com/{repository}/releases/download/"
+                          f"{tag}/{quote(filename, safe='')}"
+                      )
 
-                      for app in apps:
-                          app_ipa = unquote(
-                              app.get("ipa_url", "").split("/")[-1]
-                          )
+                      app = next(
+                          (
+                              a for a in apps
+                              if a.get("bundle_id") == bundle_id
+                          ),
+                          None
+                      )
 
-                          if (
-                              app.get("bundle_id") == bundle_id
-                              or app_ipa == ipa_basename
-                              or app.get("ipa_filename") == ipa_basename
-                          ):
-                              app["icon_url"] = output
-                              if bundle_id:
-                                  app["bundle_id"] = bundle_id
-                              matched = True
-                              break
+                      if app is None:
+                          next_id = max(
+                              [
+                                  a.get("id", 0)
+                                  for a in apps
+                                  if isinstance(a.get("id"), int)
+                              ] or [0]
+                          ) + 1
 
-                      # 只有一个应用时，自动关联
-                      if not matched and len(apps) == 1:
-                          apps[0]["icon_url"] = output
-                          if bundle_id:
-                              apps[0]["bundle_id"] = bundle_id
-                          matched = True
+                          app = {
+                              "id": next_id,
+                              "icon": "📦",
+                              "category": "未分类",
+                              "description": "请补充应用介绍。",
+                              "developer": "JM",
+                              "manifest_url": "",
+                              "signed": False,
+                              "featured": False
+                          }
 
-                      if not matched:
-                          print("没有匹配到 apps.json 中的应用：", app_name)
+                          apps.append(app)
 
-                      success += 1
+                      app["name"] = name
+                      app["version"] = str(version)
+                      app["bundle_id"] = bundle_id
+                      app["ipa_filename"] = filename
+                      app["ipa_url"] = ipa_url
+
+                      if icon_url:
+                          app["icon_url"] = icon_url
+
+                      published += 1
+                      print("应用已加入商城：", name, version)
 
               except Exception as e:
-                  print("处理失败：", ipa, str(e))
+                  print("处理失败：", filename, str(e))
 
           with open("apps.json", "w", encoding="utf-8") as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
 
-          print("\n处理完成，成功提取：", success)
+          print("\n本次成功上架：", published, "个应用")
 
-          if success == 0:
-              print("没有成功提取图标，请检查 Assets.car 或 IPA 结构")
+          if published == 0:
+              raise SystemExit("没有成功上架任何应用")
           PY
 
-      - name: Commit generated icons
+      - name: Save changes to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add icons/ apps.json
-          git commit -m "Automatically extract IPA icons" || echo "No changes to commit"
-          git push
+          git add apps.json icons/
+          git commit -m "Automatically publish IPA apps" || echo "No changes"
+          git push origin HEAD:main
